@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/src/constants/test_products.dart';
+import 'package:ecommerce_app/src/features/products_list/data/fake_product_repository.dart';
 import 'package:ecommerce_app/src/localization/string_hardcoded.dart';
 import 'package:ecommerce_app/src/utils/currency_formatter.dart';
 import 'package:flutter/material.dart';
@@ -13,17 +14,17 @@ import 'package:ecommerce_app/src/features/product_page/leave_review_action.dart
 import 'package:ecommerce_app/src/features/product_page/product_average_rating.dart';
 import 'package:ecommerce_app/src/features/product_page/product_reviews/product_reviews_list.dart';
 import 'package:ecommerce_app/src/models/product.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Shows the product page for a given product ID.
-class ProductScreen extends StatelessWidget {
+class ProductScreen extends ConsumerWidget {
   const ProductScreen({super.key, required this.productId});
   final String productId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     // TODO: Read from data source
-    final product =
-        kTestProducts.firstWhere((product) => product.id == productId);
+    final product = ref.watch(getProductProvider(productId));
     return Scaffold(
       appBar: const HomeAppBar(),
       // ignore: unnecessary_null_comparison
