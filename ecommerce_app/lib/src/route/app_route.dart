@@ -1,11 +1,12 @@
 import 'package:ecommerce_app/src/features/account/account_screen.dart';
+import 'package:ecommerce_app/src/features/account/data/fake_auth_repo.dart';
 import 'package:ecommerce_app/src/features/checkout/checkout_screen.dart';
 import 'package:ecommerce_app/src/features/leave_review_page/leave_review_screen.dart';
 import 'package:ecommerce_app/src/features/orders_list/orders_list_screen.dart';
-import 'package:ecommerce_app/src/features/product_page/leave_review_action.dart';
 import 'package:ecommerce_app/src/features/product_page/product_screen.dart';
 import 'package:ecommerce_app/src/features/products_list/presentation/products_list_screen.dart';
 import 'package:ecommerce_app/src/features/shopping_cart/shopping_cart_screen.dart';
+import 'package:ecommerce_app/src/route/go_router_refreash_stream.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,10 +23,29 @@ enum AppRoute {
 }
 
 final goRouterProvider = Provider<GoRouter>((ref) {
-  return GoRouter(routes: [
+  final authRepository = ref.watch(authRepositoryProvider);
+  return GoRouter(
+    redirect: (context, state){
+          bool isLoggedIn = authRepository.currentUser != null;
+          final path = state.uri.path;
+          if (isLoggedIn){
+            if (path == '/signin'){
+              return '/';
+            }
+          }else{
+            if (path == "/account" || path == "/orders"){
+              return '/';
+            }
+          }
+          return null;
+        },
+    refreshListenable: GoRouterRefreshStream(authRepository.authStateChanges()),
+    routes: [
     GoRoute(
         path: '/',
+        
         name: AppRoute.home.name,
+        
         builder: (context, state) => ProductsListScreen(),
         routes: [
           GoRoute(
