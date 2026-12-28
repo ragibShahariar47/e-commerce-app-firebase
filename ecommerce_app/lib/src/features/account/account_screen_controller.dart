@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/legacy.dart';
 
 class AccountScreenController extends StateNotifier<AsyncValue<void>> {
   AccountScreenController({required this.authRepository})
-      : super(const AsyncValue.data(null));
+      : super(const AsyncData(null));
 
   final FakeAuthRepository authRepository;
 
